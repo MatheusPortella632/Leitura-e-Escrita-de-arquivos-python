@@ -1,29 +1,32 @@
 import sqlite3
-#conectado com banco
 
-conexao= sqlite3.connect("dados.db")
+# O 'with' garante o fechamento automático e o commit seguro
+with sqlite3.connect("dados.db") as conexao:
+    cursor = conexao.cursor()
 
-cursor=conexao.cursor()
+    # Cria a tabela apenas se ela ainda não existir
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS usuarios (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nome TEXT NOT NULL,
+        idade INTEGER NOT NULL
+    )
+    """)
 
-cursor.execute("""
-CREATE TABLE usuarios (
-    nome TEXT,
-    idade INTEGER
-)
-""")
+    # Insere um registro de exemplo
+    cursor.execute(
+        "INSERT INTO usuarios (nome, idade) VALUES (?, ?)",
+        ("Ana", 25)
+    )
+    
+    conexao.commit()
 
-conexao.commit()
+    # Consulta e exibe os dados cadastrados
+    cursor.execute("SELECT * FROM usuarios")
+    dados = cursor.fetchall()
 
-cursor.execute("INSERT INTO usuarios VALUES(?,?)",
-               ("Ana",25))
-
-conexao.commit()
-
-cursor.execute("SELECT * FROM usuarios")
-
-dados = cursor.fetchall()
-
-print(dados)
+    for usuario in dados:
+        print(usuario)
 
 
 
